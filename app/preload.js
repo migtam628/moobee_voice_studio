@@ -1,0 +1,2 @@
+const {contextBridge,ipcRenderer}=require('electron')
+contextBridge.exposeInMainWorld('studio',{photo:(id,data)=>ipcRenderer.invoke('photo',id,data),local:(cmd,arg)=>ipcRenderer.invoke('local',cmd,arg),load:()=>ipcRenderer.invoke("load"),save:d=>ipcRenderer.invoke("save",d),models:id=>ipcRenderer.invoke("models",id),permission:()=>ipcRenderer.invoke('permission'),keys:()=>ipcRenderer.invoke('keys'),listen:f=>ipcRenderer.on('key',(_,k)=>f(k)),state:s=>ipcRenderer.send('state',s)})

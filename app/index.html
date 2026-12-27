@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:">
+<title>MooBee Voice Studio 0.3.2</title>
+<link rel="stylesheet" href="style.css">
+<header><b><i>◈</i> MooBee <span>Voice Studio</span></b><input id="search" type="search" placeholder="Search voices" aria-label="Search voices"><button id="ai">AI models</button><button id="board">Soundboard</button><input type="color" id="accent" title="Accent color" value="#f9c667"></header>
+<div class="layout"><main>
+<section id="routing"><div class="row"><strong>Audio routing</strong><button id="checkBH" disabled>Test BlackHole</button><button id="scan">Refresh devices</button></div>
+<div class="devices"><label>Source<select id="mic"><option value="">Choose microphone</option></select></label><label>Send to<select id="out"></select></label><label>Monitor on<select id="phones"></select></label></div>
+<p id="msg" role="status">Refresh devices and choose BlackHole 2ch for Discord.</p><label style="padding-bottom:10px"><input type="checkbox" id="direct"> Use alternate direct output</label><p id="report" role="status"></p></section>
+<div class="row title"><h2>Voice library</h2><span id="count"></span></div>
+<nav id="tabs"></nav><div id="voices"></div>
+</main><aside>
+<button id="portrait" title="Change voice artwork"></button><div class="row"><h2 id="name"></h2><button id="fav" title="Toggle favorite">☆</button></div>
+<p id="desc"></p><hr>
+<div class="row"><strong>Voice lab</strong><button id="reset">Reset</button></div>
+<div id="sliders"></div><label><input type="checkbox" id="band"> Radio filter</label>
+<div class="row save"><input id="custom" maxlength="24" placeholder="New voice name"><button id="copy">Save as</button></div>
+<button hidden id="remove">Delete custom voice</button>
+<hr><label>Assign current voice to<select id="slot"></select></label><button id="assign">Assign shortcut</button>
+</aside></div>
+<footer>
+<div id="localStatus"></div><div id="quick"></div>
+<div class="row controls"><button id="prev" title="Previous slot">←</button><strong id="now"></strong><button id="next" title="Next slot">→</button><button id="back">Last voice</button><div class="meter"><div id="level"></div></div><small id="status">OFF</small><button id="monitor" disabled>Hear myself</button><button id="mute" disabled>Mute mic</button><button id="start" class="primary">Start audio</button></div>
+<div id="hint">⌘ ⌥ 1–9 · Slots　 ⌘ ⌥ ← → · Cycle　 ⌘ ⌥ B · Last voice　 ⌘ ⌥ M · Mic　 ⌘ ⌥ 0 · Stop all　 Closing keeps audio running</div>
+</footer>
+<dialog id="sounds"><div class="row"><h2>Soundboard</h2><button class="close">Close</button></div><p>Plays even with mic muted. Imports last until you quit.</p><div id="pads"></div><hr><button id="cut">Stop clips</button> <button id="add">+ Import</button><input type="file" id="files" accept="audio/*" multiple hidden><p id="clipmsg"></p></dialog>
+<dialog id="models"><div class="row"><h2>Local AI models</h2><button class="close">Close</button></div>
+<p id="localNote"></p><label>Voice transposition<select id="shift"><option value="0">Original pitch</option><option value="5">+5 semitones</option><option value="9">+9 semitones</option><option value="-5">−5 semitones</option><option value="-9">−9 semitones</option></select></label>
+<div id="localList"></div><button id="import">Import model</button> <button id="folder">Folder</button> <button id="rescan">Refresh</button>
+<p>Use trusted RVC v2 40k F0 .pth or converted .npz with matching .json. Assign the selected voice to a shortcut in Voice lab.</p>
+<details><summary>Optional external VCClient</summary><p>Start compatible VCClient on port 18888. Route its output to BlackHole 16ch. Use that as your MooBee source and send to BlackHole 2ch. Select Clean to hear only the model.</p>
+<button id="connect">Read model slots</button><p id="result">Model changes affect the running converter and may interrupt audio.</p><div id="modelList"></div></details></dialog>
+<dialog id="icons"><div class="row"><h2 id="targetName"></h2><button class="close">Close</button></div>
+<p>Pick an icon for this voice or use a photo from your Mac.</p>
+<div id="choices"></div><hr><div class="row"><button id="autoIcon">Restore automatic</button><button id="uploadIcon" class="primary">Choose photo…</button><input hidden type="file" id="photo" accept="image/png,image/jpeg,image/webp"></div>
+<p id="iconError" role="alert"></p></dialog>
+<script src="ui.js"></script>

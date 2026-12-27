@@ -1,0 +1,1 @@
+{"name":"moobee-voice-studio","version":"0.3.2","private":true,"main":"main.js","scripts":{"start":"electron .","test":"node ../test-stream.js && node ../test-ipc.js"},"devDependencies":{"electron":"45.8.2"}}

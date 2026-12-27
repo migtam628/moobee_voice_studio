@@ -9,7 +9,7 @@ MooBee turns a physical microphone into a voice you can send to Discord. Try a r
 ![MooBee Voice Studio showing the 24 illustrated presets, Robot controls and nine voice slots](docs/images/studio.jpg)
 
 > [!NOTE]
-> This repository documents **version 0.3.2**. It contains the guide and screenshots. The app, source package and model weights are distributed separately. The commands below assume you already have `MooBee-Voice-0.3.2.zip`. GitHub's **Download ZIP** button only downloads this documentation.
+> **0.3.2 · Apple Silicon preview** — [Download the project ZIP](https://github.com/migtam628/moobee_voice_studio/archive/refs/heads/main.zip) or clone the repository below. This is a source installer. It builds the app on your Mac and downloads external dependencies and model weights during setup.
 
 ## Choose a voice
 
@@ -35,20 +35,29 @@ The 24 built-in presets use audio effects. **Feminine** and **Masculine** change
 
 ## Install on macOS
 
-You need an Apple Silicon Mac, a physical microphone, headphones and the separate 0.3.2 package. For Discord, install [BlackHole 2ch](https://existential.audio/blackhole/). If it already appears in your audio devices, keep your current installation.
+You need an Apple Silicon Mac, a physical microphone, headphones and a copy of this project. For Discord, install [BlackHole 2ch](https://existential.audio/blackhole/). If it already appears in your audio devices, keep your current installation.
 
 The full setup needs internet access and several GB of free space for Python, the MLX engine, model downloads and converted weights. The bundled Electron runtime targets macOS 13 or later. AI dependencies have their own OS requirements. The ARM64 dependency check for this build targeted macOS 27 with Python 3.12.
 
 ### Full setup with local AI
 
-Quit older copies with **Command-Q**. Closing the window leaves MooBee running in the menu bar. Save the package to Downloads and run this in Terminal.
+Quit older copies with **Command-Q**. Closing the window leaves MooBee running in the menu bar. With Git installed, run this in Terminal for a fresh installation.
 
 ```bash
 cd ~/Downloads && \
-unzip -n MooBee-Voice-0.3.2.zip && \
-cd MooBee-Voice-0.3.2 && \
+git clone https://github.com/migtam628/moobee_voice_studio.git && \
+cd moobee_voice_studio && \
 /usr/bin/arch -arm64 /bin/bash run.sh
 ```
+
+**Using the ZIP instead?** Extract it in Downloads, open Terminal and run the following.
+
+```bash
+cd ~/Downloads/moobee_voice_studio-main && \
+/usr/bin/arch -arm64 /bin/bash run.sh
+```
+
+For the optional commands below, start in the project folder containing `run.sh`. If you already have a clone, use `git pull --ff-only` in that folder before rerunning the installer.
 
 The launcher reuses a ready ARM64 environment. On a fresh install, it locates or installs native Python, checks Metal, downloads the two starter voices and tests them. It then builds and locally signs the app in `~/Applications`. The build does not include Apple notarization.
 
@@ -66,10 +75,9 @@ Existing installations may print `Reusing the existing AI installation` and skip
 <details>
 <summary>Install the effects and soundboard without downloading AI models</summary>
 
-Extract the separate app package first, then run the app installer directly.
+From the project folder, run the app installer directly.
 
 ```bash
-cd ~/Downloads/MooBee-Voice-0.3.2 && \
 /usr/bin/arch -arm64 /bin/bash install.sh
 ```
 
@@ -242,7 +250,6 @@ MooBee submits **200 ms** blocks. If inference repeatedly takes longer than 200 
 To repeat the model benchmark, quit MooBee and rerun setup from the extracted package. This also checks the runtime and downloads any missing dependencies.
 
 ```bash
-cd ~/Downloads/MooBee-Voice-0.3.2 && \
 /usr/bin/arch -arm64 /bin/bash setup-ai.sh
 ```
 
@@ -254,6 +261,29 @@ grep -E 'PYTHON_ARM64_OK|MLX_GPU_OK|MODEL_OK|WARNING|ERROR|AI_READY' \
 ```
 
 App installation and launch logs are under `~/Library/Logs/MooBee-Voice-*`. For a [bug report](https://github.com/migtam628/moobee_voice_studio/issues), include the app and macOS versions, Mac chip, chosen audio devices, output mode, return-test result and steps to reproduce. Remove usernames, private paths and other identifying details before sharing logs.
+
+## Working on the project
+
+| Location | Purpose |
+|---|---|
+| [app](app) | Electron shell, audio worklets, Voice Lab, AI controller and Python inference worker |
+| [assets](assets) | macOS bundle metadata and application icon |
+| [run.sh](run.sh) | Install or reuse the local AI environment and launch the app installer |
+| [native.sh](native.sh) and [setup-ai.sh](setup-ai.sh) | ARM64 interpreter selection, dependency checks and model setup |
+| [install.sh](install.sh) and [links.sh](links.sh) | Build, repair, sign and launch the local app bundle |
+| [TESTS.md](TESTS.md) | Test history and verification limits |
+
+Run the audio and worker tests from the project root with Node.js and Python 3 available. These checks use a simulated worker and require no model downloads.
+
+```bash
+node test-stream.js && node test-ipc.js
+```
+
+For the UI smoke test, install Python Playwright and set `CHROMIUM` to a Chromium executable. The test uses virtual devices and simulated model replies. For example, on a Mac with Chrome installed:
+
+```bash
+CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" python3 smoke.py
+```
 
 ## How it works
 
