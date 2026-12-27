@@ -1,4 +1,21 @@
 const $=id=>document.getElementById(id),say=s=>{ $('msg').textContent=s;if($('sounds').open)$('clipmsg').textContent=s }
+const os=window.studio?.os||'darwin', profile=audioProfile(os)
+const mlx=window.studio?.mlx??true
+$('checkBH').textContent='Test '+profile.send
+say('Refresh devices and choose '+profile.send+' for Discord.')
+if(os!=='darwin'){
+ $('hint').textContent=$('hint').textContent.replaceAll('⌘ ⌥ ',profile.keys)
+ if(os==='linux')$('hint').textContent=$('hint').textContent.replace('Closing keeps audio running','Close to quit')
+ $('externalRoute').textContent='Start a compatible VCClient on port 18888. Send its output to a second virtual cable. Choose the recording end of that cable as Source, select Clean and send to '+profile.send+'.'
+}
+if(!mlx){
+ $('aiTitle').textContent='External AI voices'
+ $('localNote').textContent='Local MLX requires Apple Silicon. Use an external converter or choose a built-in effect.'
+ $('shift').parentElement.hidden=true
+ $('shift').parentElement.style.display='none'
+ for(const id of ['formats','import','folder','rescan'])$(id).hidden=true
+ $('externalRoute').parentElement.open=true
+}
 const library=[
  ['Clean','Natural',0,0,0],['Feminine','Natural',4,33,0],['Masculine','Natural',-4,-27,0],
  ['Bass','Deep',-7,-52,0],['Robot','Sci-fi',0,18,72],['Demon','Deep',-9,-25,29],
@@ -109,10 +126,10 @@ function render(){
  $('remove').hidden=!['AI','Custom'].includes(v.cat)
  $('quick').replaceChildren();$('slot').replaceChildren()
  prefs.slots.forEach((id,i)=>{
- const name=get(id).name,b=button('quick',name,()=>choose(id,i));b.title='⌘ ⌥ '+(i+1)+' · '+name
+ const name=get(id).name,b=button('quick',name,()=>choose(id,i));b.title=profile.keys+(i+1)+' · '+name
  b.insertAdjacentHTML('afterbegin','<b>'+(i+1)+'</b>'+avatar(id))
  b.classList.toggle('chosen',i===cursor&&active===id)
- $('slot').add(new Option('⌘ ⌥ '+(i+1)+'  ·  '+name,i))
+ $('slot').add(new Option(profile.keys+(i+1)+'  ·  '+name,i))
  })
  $('slot').value=String(Math.max(0,cursor));$('back').disabled=last===active
 }
@@ -175,7 +192,7 @@ async function scanAI(cmd='list'){
   }
  }catch(e){$('localNote').textContent=e.message}
 }
-$('ai').onclick=()=>{$('models').showModal();scanAI()}
+$('ai').onclick=()=>{$('models').showModal();if(mlx)scanAI()}
 $('import').onclick=()=>scanAI('import')
 $('folder').onclick=()=>studio.local('folder')
 $('rescan').onclick=()=>scanAI()
@@ -315,8 +332,8 @@ async function route(s,device){
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 async function checkReturn(s){
- const dev=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='audioinput'&&/BlackHole 2ch/i.test(d.label)&&d.deviceId!=='default')
- if(!dev)throw Error('BlackHole 2ch input missing. Check Audio MIDI Setup.')
+ const dev=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='audioinput'&&profile.input.test(d.label)&&d.deviceId!=='default')
+ if(!dev)throw Error(profile.receive+' missing. '+profile.help)
  const ctx=s.ctx
  if(session!==s)return
  const stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:dev.deviceId},echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
@@ -324,7 +341,7 @@ async function checkReturn(s){
  let source,analyser
  try{
  if(session!==s)return
- if(stream.getAudioTracks()[0].getSettings().deviceId!==dev.deviceId)throw Error('Could not verify the BlackHole input.')
+ if(stream.getAudioTracks()[0].getSettings().deviceId!==dev.deviceId)throw Error('Could not verify the virtual input.')
  source=ctx.createMediaStreamSource(stream)
  analyser=ctx.createAnalyser();analyser.fftSize=4096;analyser.smoothingTimeConstant=0
  source.connect(analyser) // No return connection to the mixer.
@@ -360,14 +377,14 @@ async function checkReturn(s){
 }
 $('checkBH').onclick=async()=>{
  const s=session
- if(!s||s.testing||!confirm('Leave any calls first. Two short test tones will be sent to BlackHole even if your mic is muted. Continue?'))return
+ if(!s||s.testing||!confirm('Leave any calls first. Two short test tones will be sent to the virtual cable even if your mic is muted. Continue?'))return
  s.testing=true;$('checkBH').disabled=true
  const report=$('report')
- report.textContent='Listening for two tones through BlackHole…'
+ report.textContent='Listening for two tones through the virtual cable…'
  try{
  const n=await checkReturn(s)
- if(session===s)report.textContent=n===2?'PASS · 2/2 tones returned through BlackHole. Try Discord Mic Test.':
- 'CHECK · '+n+'/2 tones returned. '+(s.direct?'Check BlackHole input and output volume and mute in Audio MIDI Setup.':'Stop audio, enable alternate direct output, restart audio and retest.')
+ if(session===s)report.textContent=n===2?'PASS · 2/2 tones returned through the virtual cable. Try Discord Mic Test.':
+ 'CHECK · '+n+'/2 tones returned. '+(s.direct?profile.help:'Stop audio, enable alternate direct output, restart audio and retest.')
  }catch(e){if(session===s)report.textContent='Test error · '+e.message}
  finally{s.testing=false;if(session===s)$('checkBH').disabled=false}
 }
@@ -387,17 +404,13 @@ async function scan(){
  const probe=await navigator.mediaDevices.getUserMedia({audio:true})
  probe.getTracks().forEach(t=>t.stop())
  const devices=await navigator.mediaDevices.enumerateDevices()
- for(const [id,kind] of [['mic','audioinput'],['out','audiooutput'],['phones','audiooutput']]){
- const el=$(id);el.replaceChildren()
- for(const d of devices.filter(d=>d.kind===kind&&d.deviceId&&!['communications','default'].includes(d.deviceId))){
- if(id==='phones'&&/BlackHole/i.test(d.label))continue
- if(id==='mic'&&/BlackHole 2ch/i.test(d.label))continue
- el.add(new Option(d.label||kind,d.deviceId))
+ for(const id of ['mic','out','phones']){
+  const el=$(id),{items,preferred}=profile.choices(devices,id)
+  el.replaceChildren(...items.map(d=>new Option(d.label||d.kind,d.deviceId)))
+  if(preferred)el.value=preferred
+  else if(id==='out')el.selectedIndex=-1
  }
- const pref=Array.from(el.options).find(o=>id==='out'?/BlackHole 2ch/i.test(o.text):!/BlackHole/i.test(o.text))
- if(pref)el.value=pref.value
- }
- say('Check both devices before starting. For AI, select BlackHole 16ch as source and Clean.')
+ say($('out').value?'Discord microphone → '+profile.receive+'. Check devices before starting.':profile.send+' missing. '+profile.help+' Or choose headphones for preview.')
  }catch(e){say(e.message)}finally{lock(false)}
 }
 $('scan').onclick=scan
@@ -406,8 +419,8 @@ async function start(){
  if(session)return stop()
  if(!$('mic').value||!$('out').value)return say('Refresh devices and select a microphone and output first.')
  const dest=$('out').selectedOptions[0].text
- if(/BlackHole 16ch/i.test(dest)||$('mic').selectedOptions[0].text===dest)return say('Select a separate output. BlackHole 16ch is reserved for AI input.')
- if(!/BlackHole 2ch/i.test(dest)&&!confirm('Preview on '+dest+'? Use headphones at low volume to avoid feedback.'))return
+ if(os==='darwin'&&profile.aux.test(dest)||$('mic').selectedOptions[0].text===dest)return say('Select a separate output for Discord.')
+ if(!profile.out.test(dest)&&!confirm('Preview on '+dest+'? Use headphones at low volume to avoid feedback.'))return
  const token=++revision,s={}
  busy=true;lock(true);$('start').disabled=true
  try{
@@ -434,7 +447,7 @@ async function start(){
  s.vol.connect(s.mix).connect(s.meter)
  await route(s,device)
  if(token!==revision){release(s);return}
- $('checkBH').disabled=!/BlackHole 2ch/i.test(dest)
+ $('checkBH').disabled=!profile.out.test(dest)
  session=s;selectAI(s);update()
  $('mute').disabled=false;$('start').textContent='Stop audio';$('start').classList.add('live')
  say((s.direct?'Direct · ':'Media · ')+dest+' · '+ctx.sampleRate+' Hz')
@@ -492,6 +505,6 @@ async function init(){
  else if(k==='Left'||k==='Right')cycle(k==='Right'?1:-1)
  else if(/^[1-9]$/.test(k))choose(prefs.slots[k-1],+k-1)
  })
- window.studio?.keys().then(keys=>{if(keys.length)$('hint').textContent='Unavailable shortcuts · ⌘ ⌥ '+keys.join(', ')})
+ window.studio?.keys().then(keys=>{if(keys.length)$('hint').textContent='Unavailable shortcuts · '+profile.keys+keys.join(', ')})
 }
 init()

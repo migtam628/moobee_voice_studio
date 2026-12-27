@@ -1,0 +1,35 @@
+name: Desktop preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', 'assets/**', '*.js', '*.sh', '*.json', '.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run bundle
+      - run: node bundle.js --check
+      - name: Preserve file permissions and macOS symlinks
+        shell: bash
+        run: tar -czf MooBee-${{ runner.os }}-${{ runner.arch }}.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MooBee-${{ runner.os }}-${{ runner.arch }}
+          path: MooBee-*.tar.gz
+          retention-days: 7

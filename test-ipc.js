@@ -7,15 +7,20 @@ const app=new EventEmitter();app.getPath=()=>home
 const win={webContents:new EventEmitter()}
 const Module=require('module'),orig=Module._load
 Module._load=function(id,...args){return id==='electron'?{}:orig.call(this,id,...args)}
-fs.mkdirSync(path.join(root,'env-arm64/bin'),{recursive:true})
-fs.writeFileSync(path.join(root,'env-arm64/bin/python'),`#!/usr/bin/env python3
-import sys,json
-print(json.dumps(dict(ready=True,size=9600)),flush=True)
-for row in sys.stdin:
- print(json.dumps(dict(data=json.loads(row)['data'])),flush=True)
-`,{mode:0o755})
+// Keep the real subprocess, pipes and cancellation portable across hosts.
+const cp=require('node:child_process'),spawn=cp.spawn
+cp.spawn=(program,args,opts)=>{
+ assert.equal(program,path.join(root,'env-arm64/bin/python'))
+ return spawn(process.execPath,['-e',`
+ console.log(JSON.stringify({ready:true,size:9600}))
+ require('node:readline').createInterface({input:process.stdin}).on('line',line=>{
+  console.log(JSON.stringify({data:JSON.parse(line).data}))
+ })
+ `],opts)
+}
 let local
 require('./app/local')(app,win,{handle:(_,fn)=>local=(cmd,a)=>fn(null,cmd,a)})
+cp.spawn=spawn;Module._load=orig
 fs.writeFileSync(path.join(root,'voices/test.pth'),'')
 ;(async()=>{
  const opts={rate:48000,pitch:0,name:'test.pth'}

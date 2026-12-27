@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 source ./links.sh
 [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] || { echo "Use Apple Silicon Terminal without Rosetta."; exit 1; }
-target="$HOME/Applications"
+target="${MOOBEE_BUNDLE:-$HOME/Applications}"
 mkdir -p "$target"
 work=$(mktemp -d "$target/.moobee.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -14,7 +14,7 @@ exec > >(tee "$log") 2>&1
 trap 'echo "Stopped at line $LINENO. Your previous app is unchanged."' ERR
 app="$work/MooBee Voice Studio.app"
 version=45.8.2
-dist="$HOME/Downloads/MooBee-Voice-0.2.1/node_modules/electron/dist"
+dist="${MOOBEE_RUNTIME:-$HOME/Downloads/MooBee-Voice-0.2.1/node_modules/electron/dist}"
 if [[ -f "$dist/Electron.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework" && "$(cat "$dist/version" 2>/dev/null || true)" == "$version" ]]; then
  echo "Using local Electron $version"
  ditto "$dist/Electron.app" "$app"
@@ -47,11 +47,12 @@ done
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 echo SIGNATURE_OK
-dest="$target/MooBee Voice Studio 0.3.2.app"
-if [[ -e "$dest" ]]; then dest="$target/MooBee Voice Studio 0.3.2-$(date +%s).app"; fi
+dest="$target/MooBee Voice Studio 0.4.0.app"
+if [[ -e "$dest" ]]; then dest="$target/MooBee Voice Studio 0.4.0-$(date +%s).app"; fi
 [[ ! -e "$dest" ]]
 mv "$app" "$dest"
 echo "Installed: $dest"
+if [[ -n "${MOOBEE_BUNDLE:-}" ]]; then exit 0; fi
 [[ -f "$dest/Contents/Frameworks/Electron Framework.framework/Electron Framework" ]]
 run="$log.launch"
 MOOBEE_CHECK=1 "$dest/Contents/MacOS/Electron" </dev/null >"$run" 2>&1 &

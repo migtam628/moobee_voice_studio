@@ -1,0 +1,12 @@
+{
+  "name": "moobee-voice-desktop",
+  "version": "0.4.0",
+  "private": true,
+  "engines": {"node": ">=22.12"},
+  "scripts": {
+    "start": "electron app",
+    "test": "node test-platform.js && node test-stream.js && node test-ipc.js",
+    "bundle": "node bundle.js"
+  },
+  "devDependencies": {"electron": "45.8.2"}
+}
