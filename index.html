@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MooBee Voice Studio — Live voice effects for Mac</title>
-<meta name="description" content="Switch between 24 voice effects and local AI profiles on Apple Silicon. Route your mic into Discord with BlackHole 2ch.">
+<title>MooBee Voice Studio — Voice effects for Windows, macOS and Linux</title>
+<meta name="description" content="Switch between 24 voices in Discord on Windows, macOS and Linux. Run local AI on Apple Silicon.">
 <meta name="theme-color" content="#0c0e12">
 <meta property="og:image" content="https://migtam628.github.io/moobee_voice_studio/images/studio.jpg">
 <link rel="stylesheet" href="site.css">
@@ -14,11 +14,11 @@
 <header><nav class="wrap"><a href="#top" class="brand"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><path d="M22 2 40 12V32L22 42 4 32V12Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 20v4m5-8v12m5-16v20m5-15v10m5-7v4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"/></svg>MooBee <span>Voice Studio</span></a><a class="navitem" href="#studio">Studio</a><a class="navitem" href="#setup">Setup</a><a class="repo" href="https://github.com/migtam628/moobee_voice_studio">GitHub ↗</a></nav></header>
 <main id="top">
 <div class="wrap hero">
-<div><div class="tag"><i></i> MACOS &nbsp; / &nbsp; APPLE SILICON &nbsp; / &nbsp; 0.3.2</div>
+<div><div class="tag"><i></i> DESKTOP PREVIEW &nbsp; / &nbsp; 0.4.0</div>
 <h1>One mic.<br><em>Many voices.</em></h1>
-<p>Go from a radio host to a robot in the middle of a Discord call. Choose from 24 built-in effects or run AI voice models locally on your Mac.</p>
+<p>Go from a radio host to a robot in the middle of a Discord call. Choose from 24 built-in effects or run AI voice models locally on Apple Silicon.</p>
 <div class="actions"><a class="cta" href="https://github.com/migtam628/moobee_voice_studio/archive/refs/heads/main.zip"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg> Download source ZIP</a><a class="guide" href="#setup">Install guide ↓</a></div>
-<small>Local build for Apple Silicon · Requires Terminal</small></div>
+<small>Windows · macOS (Apple Silicon) · Linux</small></div>
 <div class="showcase" aria-label="Interactive preset explorer">
 <div class="topline"><span>VOICE LIBRARY</span><span id="number"></span></div>
 <div class="art"><div id="wave"></div><div id="face"></div></div>
@@ -27,20 +27,22 @@
 </div></div>
 <section id="studio"><div class="wrap"><div class="tag">INSIDE THE STUDIO</div>
 <h2>Keep your favorites one key away.</h2>
-<p>Assign nine voices to shortcuts. Press <kbd>⌘</kbd> <kbd>⌥</kbd> <kbd>B</kbd> to jump back to the last voice, even while another app has focus.</p>
+<p>Assign nine voices to shortcuts. Return to your last voice with <kbd>Ctrl+Alt+B</kbd> or <kbd>⌘ ⌥ B</kbd> on Mac.</p>
 <div id="gallery"><div id="tabs"></div><div class="screen"><a id="enlarge" href="images/studio.jpg"><img id="shot" src="images/studio.jpg" alt="MooBee voice library and Voice Lab controls" loading="lazy"></a></div><p id="caption">Choose a preset, adjust the sound and save a copy. Click the screenshot for full size.</p></div>
 <div class="features"><article><b>01 / VOICE LAB</b><h3>Shape the sound</h3>Adjust pitch, tone and modulation. Add a radio filter, name your preset and give it an illustrated icon or a photo.</article>
-<article><b>02 / LOCAL AI</b><h3>Run models on your Mac</h3>Try the two VCTK starter models or import compatible RVC v2 voices. One AI model runs at a time. Switching models can pause speech.</article>
+<article><b>02 / LOCAL AI</b><h3>Run models on Apple Silicon</h3>Try the two VCTK starter models or import compatible RVC v2 voices. One AI model runs at a time. Switching models can pause speech.</article>
 <article><b>03 / SOUNDBOARD</b><h3>Mix in a clip</h3>Trigger built-in sounds or import up to 12 short clips for the session. Clips play independently of microphone mute.</article></div>
 </div></section>
-<section id="setup" class="wrap"><div class="tag">GET STARTED</div><h2>From your Mac to Discord.</h2>
-<p>You'll need an Apple Silicon Mac, a microphone, headphones and <a href="https://existential.audio/blackhole/">BlackHole 2ch</a>. Allow several GB for local AI setup.</p>
-<ol><li><h3>Download and extract</h3>Save the <a href="https://github.com/migtam628/moobee_voice_studio/archive/refs/heads/main.zip">project ZIP</a> to Downloads. Double-click it in Finder and quit any running copy of MooBee.</li>
-<li><h3>Build on your Mac</h3>Review the scripts, then run these commands in Terminal. The installer downloads dependencies and builds a locally signed app in your user Applications folder. This preview has no Apple notarization.
-<div class="code"><pre id="cmd">cd ~/Downloads/moobee_voice_studio-main &amp;&amp;
-/usr/bin/arch -arm64 /bin/bash run.sh</pre><button id="copy">Copy</button></div>
-Use <code>install.sh</code> in place of <code>run.sh</code> for effects only.</li>
-<li><h3>Route your voice</h3>In MooBee, refresh devices, select your mic and send to BlackHole 2ch. Choose Robot and start audio. In Discord, select BlackHole 2ch as the microphone and headphones as the speaker.</li></ol>
+<section id="setup" class="wrap"><div class="tag">GET STARTED</div><h2>From your mic to Discord.</h2>
+<div id="platforms" role="group" aria-label="Setup platform">
+<button aria-pressed="true">macOS</button> <button aria-pressed="false">Windows</button> <button aria-pressed="false">Linux</button>
+</div>
+<p id="needs">Use an Apple Silicon Mac with <a href="https://existential.audio/blackhole/">BlackHole 2ch</a>. Allow several GB for local AI.</p>
+<ol><li><h3>Download and extract</h3>Extract the <a href="https://github.com/migtam628/moobee_voice_studio/archive/refs/heads/main.zip">source ZIP</a> and open a terminal in the folder containing package.json.</li>
+<li><h3>Start MooBee</h3><span id="launch">Quit older copies first. Use install.sh in place of run.sh for effects only.</span>
+<div class="code"><pre id="cmd">/usr/bin/arch -arm64 /bin/bash run.sh</pre><button id="copy">Copy</button></div></li>
+<li><h3>Route your voice</h3>Refresh devices and choose your physical microphone. <strong id="route">Send to BlackHole 2ch and choose BlackHole 2ch as Discord’s microphone.</strong> Keep playback on headphones. Start Robot and try Discord’s Mic Test.</li></ol>
+<a class="guide" href="https://github.com/migtam628/moobee_voice_studio/actions/workflows/desktop.yml">Desktop builds ↗</a> &nbsp;
 <a class="guide" href="https://github.com/migtam628/moobee_voice_studio#troubleshooting">Read the full troubleshooting guide ↗</a>
 </section></main>
 <footer><div class="wrap">MooBee Voice Studio <a href="https://github.com/migtam628/moobee_voice_studio/issues">Report an issue ↗</a></div></footer>
