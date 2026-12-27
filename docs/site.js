@@ -48,3 +48,15 @@ el('copy').onclick=async()=>{
  catch{const r=document.createRange();r.selectNodeContents(el('cmd'));window.getSelection().removeAllRanges();window.getSelection().addRange(r);el('copy').textContent='Select & copy'}
  setTimeout(()=>el('copy').textContent='Copy',2200)
 }
+const setupButtons=Array.from(el('platforms').querySelectorAll('button'))
+const steps=['needs','launch','cmd','route']
+const platforms=[
+ steps.map(id=>el(id).innerHTML),
+ ['Install Node.js 24 and <a href="https://vb-audio.com/Cable/">VB-CABLE</a> on Windows x64.','In PowerShell run the command below or double-click run.cmd. Use npm.cmd start on later launches.','.\\run.cmd','Send to CABLE Input and select CABLE Output as Discord’s microphone.'],
+ ['Use Node.js 24 and pactl with PulseAudio or PipeWire Pulse. On Ubuntu, use the <a href="https://github.com/migtam628/moobee_voice_studio#linux">Debian package</a> if the runtime needs an installed sandbox helper.','Run these commands as your desktop user. Remove the virtual devices later with bash linux-audio.sh stop.','bash linux-audio.sh start\nbash run.sh','Send to MooBee_Send and choose MooBee_Mic as Discord’s microphone.']
+]
+setupButtons.forEach((b,i)=>b.onclick=()=>{
+ setupButtons.forEach(x=>x.setAttribute('aria-pressed',String(b===x)))
+ steps.forEach((id,j)=>el(id).innerHTML=platforms[i][j])
+ el('copy').textContent='Copy'
+})

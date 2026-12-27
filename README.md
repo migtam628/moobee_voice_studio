@@ -1,15 +1,63 @@
 # MooBee Voice Studio
 
-**Live voice effects and local AI voice conversion for Apple Silicon Macs.**
+**Live voice effects for Windows, macOS and Linux.**
 
 MooBee turns a physical microphone into a voice you can send to Discord. Try a radio filter, switch to a local RVC voice, or play a soundboard clip without changing Discord's input. Nine keyboard shortcuts keep the voices you use most within reach.
 
-[Product page](https://migtam628.github.io/moobee_voice_studio/) · [Install](#install-on-macos) · [Connect Discord](#connect-discord) · [Set up AI](#local-ai-voices) · [Customize](#voice-lab) · [Shortcuts](#keyboard-shortcuts) · [Troubleshoot](#troubleshooting)
+[Product page](https://migtam628.github.io/moobee_voice_studio/) · [Install](#desktop-setup) · [Connect Discord](#connect-discord) · [Set up AI](#local-ai-voices) · [Customize](#voice-lab) · [Shortcuts](#keyboard-shortcuts) · [Troubleshoot](#troubleshooting)
 
 ![MooBee Voice Studio showing the 24 illustrated presets, Robot controls and nine voice slots](docs/images/studio.jpg)
 
-> [!NOTE]
-> **0.3.2 · Apple Silicon preview** — [Download the project ZIP](https://github.com/migtam628/moobee_voice_studio/archive/refs/heads/main.zip) or clone the repository below. This is a source installer. It builds the app on your Mac and downloads external dependencies and model weights during setup.
+> **0.4.0 desktop preview** · [Download source ZIP](https://github.com/migtam628/moobee_voice_studio/archive/refs/heads/main.zip) · [Desktop builds](https://github.com/migtam628/moobee_voice_studio/actions/workflows/desktop.yml)
+>
+> The shared desktop app includes all 24 effects, custom voices and icons, nine shortcuts, the soundboard and external VCClient controls. Integrated MLX voice conversion requires an Apple Silicon Mac. The ZIP contains source and setup scripts. Virtual audio drivers are separate.
+
+## Desktop setup
+
+Extract the ZIP first. Run commands from the folder containing `package.json`. Use a physical mic for **Source** and headphones for both **Monitor on** and Discord playback. Keep your normal system output on the headphones.
+
+| Platform | First launch | MooBee **Send to** | Discord **Microphone** |
+|---|---|---|---|
+| Windows x64 | Double-click `run.cmd` | CABLE Input | CABLE Output |
+| macOS Apple Silicon | `bash install.sh` or [full AI setup](#full-setup-with-local-ai) | BlackHole 2ch | BlackHole 2ch |
+| Linux x64 | `bash linux-audio.sh start` then `bash run.sh` | MooBee_Send | MooBee_Mic |
+
+### Windows
+
+Install [Node.js 24 LTS](https://nodejs.org/) with npm and [VB-CABLE](https://vb-audio.com/Cable/). Follow the driver installer and restart Windows if requested. In PowerShell, open the extracted project and run the following.
+
+```powershell
+.\run.cmd
+```
+
+The launcher installs dependencies and starts Electron. For subsequent launches from this folder use `npm.cmd start`. If **Refresh devices** fails, check Windows microphone access for desktop apps. If the wrong voice reaches Discord, verify that Discord is listening to **CABLE Output**. Close hides the window to the tray. Use the tray menu to quit.
+
+### Linux
+
+**Debian or Ubuntu package** — Download the Linux artifact from the [desktop workflow](https://github.com/migtam628/moobee_voice_studio/actions/workflows/desktop.yml), extract it and open the folder containing the .deb in a terminal. The package installs the app under /opt, a desktop menu entry and Electron's root-owned sandbox helper.
+
+```bash
+sudo apt install ./moobee-voice-studio_0.4.0_amd64.deb
+moobee-audio start
+moobee-voice-studio
+```
+
+Use `moobee-audio stop` when finished. If the source version reports a sandbox helper error, use the installed package. Keep Chromium sandboxing enabled.
+
+**From source** — Use a desktop session with Node.js 24, npm and PulseAudio or PipeWire with Pulse compatibility. Install `pactl` from your distribution if missing. On Debian or Ubuntu it is in `pulseaudio-utils`. Run as your regular desktop user.
+
+```bash
+bash linux-audio.sh start
+bash run.sh
+```
+
+The helper creates a session-only sink and exposes its monitor as a microphone. Repeating start reuses the pair. After a sound server restart, run the helper again and refresh devices. Subsequent app launches can use `npm start`. Closing the window quits the Linux app. To remove the virtual devices after leaving the call, run `bash linux-audio.sh stop`. This unloads only modules named `moobee_send` and `moobee_mic` created with the helper's module types.
+
+### Test before a call
+
+Choose **Robot**, start audio and watch the meter. Leave calls before pressing **Test** because it sends two tones even when muted. A **2/2** result confirms the virtual cable return. Then use Discord's **Mic Test** and switch from Robot to Clean. To preview without installing a cable, explicitly select headphones as the output and keep the volume low.
+
+For external AI, start a compatible VCClient on port 18888. Route its output into a separate virtual cable, select that cable's recording end as MooBee's **Source**, choose **Clean** and use the platform destination above. Open **AI models → Read model slots** to switch voices. The slot controls require a running converter and do not install it.
 
 ## Choose a voice
 
@@ -87,7 +135,7 @@ You can run the full setup later. Keep the extracted folder if you plan to repea
 
 ## Connect Discord
 
-**BlackHole 2ch is the connection between the two apps.** Select it as MooBee's destination and Discord's microphone. Keep Discord playback on your headphones so the other people in the call don't hear themselves.
+**macOS example.** For Windows or Linux, substitute both device names from the [desktop setup table](#desktop-setup). Select it as MooBee's destination and Discord's microphone. Keep Discord playback on your headphones so the other people in the call don't hear themselves.
 
 ![Example routing with USB Microphone as source, BlackHole 2ch as destination and headphones for monitoring](docs/images/routing.jpg)
 
@@ -156,7 +204,7 @@ Only one local model runs at a time. Switching models or unmuting an AI voice re
 
 Use models you trust and have permission to use. The starter voices come from the [VCTK voice sample collection](https://huggingface.co/Nekochu/RVC-VCTK_Voice-sample). Check the format before downloading a new one.
 
-| File | Support in 0.3.2 |
+| File | Support in 0.4.0 on Apple Silicon |
 |---|---|
 | `.pth` | RVC v2, 40 kHz, pitch-guided (F0) checkpoint |
 | `.npz` | MLX weights from the compatible converter plus a matching `.json` in the same folder |
@@ -217,6 +265,8 @@ Start audio, open **Soundboard** and click a pad to play it through the same out
 
 ## Keyboard shortcuts
 
+Use **Ctrl+Alt** in place of **Command+Option** on Windows and Linux. Desktop environments, particularly Wayland sessions, may reserve shortcuts. Check the footer for unavailable keys and use the on-screen buttons instead. The Quit shortcut below is Mac-specific.
+
 | Shortcut | Action |
 |---|---|
 | <kbd>⌘</kbd> + <kbd>⌥</kbd> + <kbd>1–9</kbd> | Select the voice assigned to that slot |
@@ -226,7 +276,7 @@ Start audio, open **Soundboard** and click a pad to play it through the same out
 | <kbd>⌘</kbd> + <kbd>⌥</kbd> + <kbd>0</kbd> | Stop all audio |
 | <kbd>⌘</kbd> + <kbd>Q</kbd> | Quit when MooBee is focused |
 
-The default order is **Clean, Feminine, Masculine, Bass, Robot, Demon, Alien, Radio, Chipmunk**. Global shortcuts depend on macOS registration. Check the footer for conflicts or use the bottom voice buttons and the **MB** menu.
+The default order is **Clean, Feminine, Masculine, Bass, Robot, Demon, Alien, Radio, Chipmunk**. 
 
 ## Troubleshooting
 
@@ -273,7 +323,18 @@ App installation and launch logs are under `~/Library/Logs/MooBee-Voice-*`. For 
 | [install.sh](install.sh) and [links.sh](links.sh) | Build, repair, sign and launch the local app bundle |
 | [TESTS.md](TESTS.md) | Test history and verification limits |
 
-Run the audio and worker tests from the project root with Node.js and Python 3 available. These checks use a simulated worker and require no model downloads.
+Use Node.js 24 in the project root. The tests use simulated devices and an echo worker. Build on the target system. The output directory under `dist/` must be new. Move an earlier build aside before rebuilding.
+
+```bash
+npm ci
+npm test
+npm run bundle
+node bundle.js --check
+```
+
+The last command launches the packaged app in a temporary profile and checks the renderer. The [desktop workflow](.github/workflows/desktop.yml) runs these checks on all three hosts. Download an artifact from a successful run while available, extract the ZIP and, for Windows or macOS, the enclosed tar.gz, and keep the complete directory together. These preview builds lack production signing and notarization. Use the source path if your OS blocks the preview.
+
+For standalone stream and worker checks run the following.
 
 ```bash
 node test-stream.js && node test-ipc.js
