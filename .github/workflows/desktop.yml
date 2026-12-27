@@ -24,12 +24,23 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run bundle
-      - run: node bundle.js --check
-      - name: Preserve file permissions and macOS symlinks
+      - if: runner.os == 'Linux'
+        name: Build and test the installed Debian package
+        run: |
+          bash linux-deb.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y ./dist/*.deb
+          node bundle.js --check --installed
+      - if: runner.os != 'Linux'
+        run: node bundle.js --check
+      - if: runner.os != 'Linux'
+        name: Preserve file permissions and macOS symlinks
         shell: bash
         run: tar -czf MooBee-${{ runner.os }}-${{ runner.arch }}.tar.gz -C dist .
       - uses: actions/upload-artifact@v4
         with:
           name: MooBee-${{ runner.os }}-${{ runner.arch }}
-          path: MooBee-*.tar.gz
+          path: |
+            MooBee-*.tar.gz
+            dist/*.deb
           retention-days: 7

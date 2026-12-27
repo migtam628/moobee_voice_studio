@@ -5,7 +5,7 @@ const runtime=require('electron')
 const os=process.platform, mac=os==='darwin'
 const dest=path.resolve('dist','MooBee-'+version+'-'+os+'-'+process.arch)
 const name='MooBee Voice Studio'+(os==='win32'?'.exe':mac?' '+version+'.app/Contents/MacOS/Electron':'')
-const exe=path.join(dest,name)
+const exe=process.argv.includes('--installed')&&os==='linux'?'/opt/moobee-voice-studio/moobee-voice-studio':path.join(dest,name)
 if(process.argv.includes('--check')){
  const output=execFileSync(exe,os==='linux'?['--ozone-platform=headless','--disable-gpu']:[],{
   env:{...process.env,MOOBEE_SMOKE:'1'},timeout:45000,encoding:'utf8'})
