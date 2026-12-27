@@ -4,7 +4,7 @@
 
 MooBee turns a physical microphone into a voice you can send to Discord. Try a radio filter, switch to a local RVC voice, or play a soundboard clip without changing Discord's input. Nine keyboard shortcuts keep the voices you use most within reach.
 
-[Install](#install-on-macos) · [Connect Discord](#connect-discord) · [Set up AI](#local-ai-voices) · [Customize](#voice-lab) · [Shortcuts](#keyboard-shortcuts) · [Troubleshoot](#troubleshooting)
+[Product page](https://migtam628.github.io/moobee_voice_studio/) · [Install](#install-on-macos) · [Connect Discord](#connect-discord) · [Set up AI](#local-ai-voices) · [Customize](#voice-lab) · [Shortcuts](#keyboard-shortcuts) · [Troubleshoot](#troubleshooting)
 
 ![MooBee Voice Studio showing the 24 illustrated presets, Robot controls and nine voice slots](docs/images/studio.jpg)
 
